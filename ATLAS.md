@@ -3,24 +3,31 @@
 ## Meta
 | Field | Value |
 | --- | --- |
-| Last Active | 2026-11-28 |
+| Last Active | 2026-12-08 |
 | Status | shipping |
 | Repo | jimmyardis/govcon-pulse (public) |
 | Live | https://jimmyardis.github.io/govcon-pulse/ |
 
 ## Current State
-Single self-contained `index.html` (Tailwind CDN + Chart.js) that queries the public USAspending v2 API from the browser. Published as delivered, unmodified, on GitHub Pages from `main` root; the live page was confirmed byte-identical to the source file.
+Single self-contained `index.html` (Tailwind CDN + Chart.js). Version 2 ("Opportunity Radar") adds a live SAM.gov Opportunities + Grants.gov view beside the USAspending analytics; the SAM.gov key is entered by each visitor and kept in their browser's localStorage. Published as delivered on GitHub Pages from `main` root.
 
 ## Next Action
-Click through the live page in a browser to confirm the USAspending queries return data from the github.io origin.
+Decide how visitors get SAM.gov results without their own key (shared key behind a small caching proxy is the recommended route), then build it.
 
 ## Blockers
 None.
 
 ## Open Questions
 - Should this get a custom domain or a link from another site?
+- Shared SAM.gov access: proxy with the key server-side, or a scheduled fetch that publishes static JSON?
+- The sample preview opportunities carry invented contracting-officer names and agency email addresses; keep, or genericise?
 
 ## Session Log
+### 2026-12-08
+- Replaced `index.html` with the newer delivery (`govcon_pulse_federal_market_intelligence_opportunity_radar.html`), unmodified: adds the Opportunity Radar (SAM.gov Opportunities v2 + Grants.gov search2), triage save/hide, SOW dossier.
+- Checked before publishing: no hardcoded key; the SAM.gov key lives only in visitor localStorage.
+- Decision pending: the owner wants recipients to use the tool without their own SAM.gov key. Advised against committing the key (quota burn, key tied to the personal account); recommended a server-side proxy.
+- Not tested: live SAM.gov / Grants.gov calls from the browser (CORS unconfirmed).
 ### 2026-11-28
 - Created public repo jimmyardis/govcon-pulse from the downloaded `federal_market_intelligence_govcon_pattern_explorer.html`, renamed to `index.html`, added a README.
 - Enabled GitHub Pages (branch `main`, root); live URL returned 200 and matched the local file.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GovCon Pulse — Federal Market Intelligence & Pattern Explorer</title>
+  <title>GovCon Pulse — Federal Market Intelligence & Opportunity Radar</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js -->
@@ -25,7 +25,7 @@
             slate: {
               850: '#151e2e',
               925: '#0c121e',
-              950: '#070b14',
+              950: '#090d16',
             }
           }
         }
@@ -39,9 +39,9 @@
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
     .glass-panel {
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(17, 24, 39, 0.84);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(51, 65, 85, 0.65);
+      border: 1px solid rgba(30, 41, 59, 0.9);
     }
     @keyframes pulse-ring {
       0% { transform: scale(0.85); opacity: 0.9; }
@@ -56,38 +56,68 @@
       background-color: inherit;
       animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
+    mark.sow-highlight {
+      background-color: rgba(6, 182, 212, 0.28);
+      color: #67e8f9;
+      padding: 0 3px;
+      border-radius: 4px;
+      border-bottom: 1px solid #06b6d4;
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
 
-  <!-- Top Navigation & Live API Status Bar -->
-  <header class="sticky top-0 z-30 glass-panel border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+  <!-- Top Navigation, Mode Switcher & API Status Bar -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
           </svg>
         </div>
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">GovCon Pulse</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20">USAspending v2 Live</span>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">Intel + Radar</span>
           </div>
-          <p class="text-xs text-slate-400 hidden sm:block">Federal Contract Intelligence, Agency Demand & Competition Signals</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">USAspending Patterns · SAM.gov & Grants.gov Pipeline</p>
         </div>
       </div>
 
-      <!-- API Status Indicator & Quick Code Lookup Button -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button id="openLookupModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-          <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+      <!-- Primary Dual-Mode Switcher -->
+      <div class="order-3 lg:order-2 w-full lg:w-auto flex items-center bg-slate-900/95 p-1 rounded-xl border border-slate-800 shadow-inner">
+        <button id="modeSpendingBtn" type="button" data-app-mode="spending" class="app-mode-btn flex-1 lg:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950 shadow-sm transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
           </svg>
-          <span>NAICS / PSC Finder</span>
+          <span>Historical Spending (USAspending)</span>
+        </button>
+        <button id="modeRadarBtn" type="button" data-app-mode="radar" class="app-mode-btn flex-1 lg:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.348 14.651a3.75 3.75 0 010-5.303m5.304 0a3.75 3.75 0 010 5.303m-7.425 2.122a6.75 6.75 0 010-9.546m9.546 0a6.75 6.75 0 010 9.546M5.106 18.894c-3.808-3.808-3.808-9.98 0-13.789m13.788 0c3.808 3.808 3.808 9.981 0 13.79M12 12h.008v.007H12V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+          </svg>
+          <span>Live Opportunities Radar (SAM + Grants)</span>
+          <span id="headerSavedCount" class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px]">0</span>
+        </button>
+      </div>
+
+      <!-- Right Controls: SAM Key Manager, Quota Counter, NAICS Finder & Status -->
+      <div class="order-2 lg:order-3 flex items-center gap-2">
+        <button id="openSamKeyModalBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 border border-slate-700 transition">
+          <span id="samKeyStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="samKeyStatusLabel" class="text-slate-200">SAM Key: Missing</span>
         </button>
 
-        <div id="apiStatusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs">
+        <button id="openLookupModalBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <span class="hidden sm:inline">NAICS / PSC</span>
+        </button>
+
+        <div id="apiStatusBadge" class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs">
           <span id="apiStatusDot" class="relative w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
           <span id="apiStatusText" class="text-slate-300 font-medium">api.usaspending.gov</span>
         </div>
@@ -98,23 +128,25 @@
   <!-- Main Workspace -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- 1. Search & Preset Control Bar -->
+    <!-- SHARED INDUSTRY PRESET BAR (Syncs across USAspending & SAM.gov/Grants.gov!) -->
     <section class="glass-panel rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
         <div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Market Exploration Scope</span>
-          <h2 class="text-sm sm:text-base font-semibold text-white mt-0.5">Select an Industry Sector or Build a Custom NAICS / PSC Query</h2>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-400">Shared Sector Profile</span>
+            <span class="text-[11px] text-slate-500">· Syncs automatically between USAspending & Live Radar</span>
+          </div>
+          <h2 class="text-sm sm:text-base font-semibold text-white mt-0.5">Select an Industry Focus or Customize NAICS, PSC & Keywords</h2>
         </div>
-        <!-- Quick Sector Presets -->
         <div class="flex flex-wrap items-center gap-2" id="presetButtons">
-          <button type="button" data-preset="it_ai" class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold transition border border-sky-500/50 bg-sky-500/15 text-sky-300 shadow-sm">
+          <button type="button" data-preset="it_ai" class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold transition border border-cyan-500/50 bg-cyan-500/15 text-cyan-300 shadow-sm">
             IT, Software & AI Automation
           </button>
           <button type="button" data-preset="consulting" class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold transition border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white">
             Management & Strategy Consulting
           </button>
           <button type="button" data-preset="env_planning" class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold transition border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white">
-            Environmental & Planning Services
+            Environmental & HUD Planning
           </button>
           <button type="button" data-preset="custom" class="preset-btn px-3 py-2 rounded-xl text-xs font-semibold transition border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white">
             Custom Query
@@ -122,15 +154,15 @@
         </div>
       </div>
 
-      <!-- Filter Controls Grid -->
+      <!-- MODE A CONTROLS: USAspending Historical Filter Form -->
       <form id="queryForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
         <!-- NAICS Input -->
         <div class="lg:col-span-3">
           <label for="naicsInput" class="block text-xs font-medium text-slate-400 mb-1.5">
             NAICS Codes <span class="text-slate-500">(comma-separated)</span>
           </label>
-          <input id="naicsInput" type="text" value="541511, 541512, 541519" placeholder="e.g. 541511, 541512"
-            class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500" />
+          <input id="naicsInput" type="text" value="541511, 541512, 541519, 541611, 541430" placeholder="e.g. 541511, 541512"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500" />
         </div>
 
         <!-- PSC Input -->
@@ -139,7 +171,7 @@
             PSC Codes <span class="text-slate-500">(optional)</span>
           </label>
           <input id="pscInput" type="text" value="" placeholder="e.g. D302, R408"
-            class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500" />
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500" />
         </div>
 
         <!-- Keyword Input -->
@@ -147,14 +179,14 @@
           <label for="keywordInput" class="block text-xs font-medium text-slate-400 mb-1.5">
             Keywords <span class="text-slate-500">(optional)</span>
           </label>
-          <input id="keywordInput" type="text" value="" placeholder="e.g. cloud, AI, zero trust"
-            class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500" />
+          <input id="keywordInput" type="text" value="" placeholder="e.g. AI, automation, cloud"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500" />
         </div>
 
         <!-- Place of Performance State -->
         <div class="lg:col-span-1">
           <label for="stateSelect" class="block text-xs font-medium text-slate-400 mb-1.5">State</label>
-          <select id="stateSelect" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-500">
+          <select id="stateSelect" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500">
             <option value="ALL">All US</option>
             <option value="SC">SC</option>
             <option value="VA">VA</option>
@@ -173,7 +205,7 @@
         <!-- Set-Aside Filter -->
         <div class="lg:col-span-2">
           <label for="setAsideSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Set-Aside Type</label>
-          <select id="setAsideSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-500">
+          <select id="setAsideSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500">
             <option value="ALL">All Contracts (Open + Set-Aside)</option>
             <option value="SBA">Total Small Business (SBA)</option>
             <option value="SDVOSBC">Service-Disabled Veteran (SDVOSB)</option>
@@ -187,14 +219,14 @@
         <div class="lg:col-span-2 flex gap-2">
           <div class="flex-1">
             <label for="dateRangeSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Time Window</label>
-            <select id="dateRangeSelect" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-500">
+            <select id="dateRangeSelect" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500">
               <option value="LAST_12M" selected>Last 12 Months</option>
               <option value="FY2026">FY 2026</option>
               <option value="FY2025">FY 2025</option>
               <option value="LAST_3Y">Last 3 Years</option>
             </select>
           </div>
-          <button id="runQueryBtn" type="submit" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:bg-sky-600 text-slate-950 font-semibold text-sm transition shadow-lg shadow-sky-500/20 flex items-center justify-center gap-1.5 shrink-0">
+          <button id="runQueryBtn" type="submit" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:bg-cyan-600 text-slate-950 font-semibold text-sm transition shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-1.5 shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
             </svg>
@@ -202,257 +234,480 @@
           </button>
         </div>
       </form>
-    </section>
 
-    <!-- Error / Retry Alert Banner (Hidden unless API error) -->
-    <div id="errorBanner" class="hidden rounded-2xl bg-rose-950/70 border border-rose-500/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-start gap-3">
-        <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-        </svg>
-        <div>
-          <h3 class="text-sm font-semibold text-rose-200">USAspending.gov API Connection Issue</h3>
-          <p id="errorMessage" class="text-xs text-rose-300/90 mt-0.5">Unable to fetch live records. Check your filter parameters or retry the live request.</p>
-        </div>
-      </div>
-      <button id="retryBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-semibold transition shrink-0">
-        Retry Live Query
-      </button>
-    </div>
+      <!-- MODE B CONTROLS: SAM.gov + Grants.gov Live Radar Filter Form -->
+      <form id="radarForm" class="hidden space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+          <!-- SAM NAICS Codes -->
+          <div class="lg:col-span-3">
+            <label for="radarNaicsInput" class="block text-xs font-medium text-slate-400 mb-1.5">
+              Target NAICS <span class="text-slate-500">(up to 4 for fan-out)</span>
+            </label>
+            <input id="radarNaicsInput" type="text" value="541511, 541512, 541519, 541611" placeholder="e.g. 541511, 541512"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" />
+          </div>
 
-    <!-- 4. Built-in "Pattern Signals" Automated Insight Banner -->
-    <section id="patternSignalsBanner" class="rounded-2xl bg-gradient-to-r from-indigo-950/80 via-slate-900 to-sky-950/70 border border-sky-500/30 p-4 sm:p-5 shadow-lg">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 border border-sky-500/30">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-            </svg>
-          </span>
-          <div>
-            <h3 class="text-sm font-bold text-white tracking-tight">Automated GovCon Pattern Signals</h3>
-            <p class="text-xs text-slate-400">Live strategic synthesis computed from returned agency, quarterly, PSC & prime winner distributions</p>
+          <!-- Keywords for SAM Title + SOW Scan + Grants -->
+          <div class="lg:col-span-3">
+            <label for="radarKeywordInput" class="block text-xs font-medium text-slate-400 mb-1.5">
+              Keywords <span class="text-slate-500">(scans titles, orgs & SOWs)</span>
+            </label>
+            <input id="radarKeywordInput" type="text" value="artificial intelligence automation software" placeholder="e.g. automation, zero trust, GIS"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" />
+          </div>
+
+          <!-- Set-Aside Filter -->
+          <div class="lg:col-span-2">
+            <label for="radarSetAsideSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Set-Aside Filter</label>
+            <select id="radarSetAsideSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="ALL">All Set-Asides</option>
+              <option value="SDVOSBC">SDVOSB (SDVOSBC)</option>
+              <option value="SBA">Total Small Business (SBA)</option>
+              <option value="8A">8(a) Set-Aside (8A)</option>
+              <option value="HZC">HUBZone (HZC)</option>
+              <option value="WOSB">Women-Owned (WOSB)</option>
+              <option value="NONE">Unrestricted / Prime Teaming</option>
+            </select>
+          </div>
+
+          <!-- State Filter -->
+          <div class="lg:col-span-1">
+            <label for="radarStateSelect" class="block text-xs font-medium text-slate-400 mb-1.5">State</label>
+            <select id="radarStateSelect" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="ALL">All US</option>
+              <option value="SC">SC</option>
+              <option value="VA">VA</option>
+              <option value="NC">NC</option>
+              <option value="DC">DC</option>
+              <option value="MD">MD</option>
+              <option value="TX">TX</option>
+              <option value="CA">CA</option>
+              <option value="FL">FL</option>
+              <option value="GA">GA</option>
+            </select>
+          </div>
+
+          <!-- Lookback Window -->
+          <div class="lg:col-span-1">
+            <label for="radarLookbackSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Posted</label>
+            <select id="radarLookbackSelect" class="w-full px-2 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="7">7 Days</option>
+              <option value="14">14 Days</option>
+              <option value="30" selected>30 Days</option>
+              <option value="90">90 Days</option>
+            </select>
+          </div>
+
+          <!-- Scan Action Button -->
+          <div class="lg:col-span-2 flex gap-2">
+            <button id="runRadarBtn" type="submit" class="w-full px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-semibold text-sm transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <span>Scan Radar</span>
+            </button>
           </div>
         </div>
-        <button id="bannerLookupBtn" type="button" class="self-start md:self-auto px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 text-xs font-medium transition">
-          + Discover Related NAICS / PSC Codes
+
+        <!-- Secondary Radar Controls: Fan-out Strategy, Grants Toggle, Quota & Cache Budget -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80 text-xs">
+          <div class="flex flex-wrap items-center gap-4">
+            <!-- NAICS Sweep Mode -->
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400 font-medium">SAM Sweep Mode:</span>
+              <select id="radarSweepModeSelect" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                <option value="primary" selected>Primary NAICS Only (1 API Call · Quota Saver)</option>
+                <option value="fanout">Multi-NAICS Blind-Spot Fan-Out (Up to 4 Calls)</option>
+              </select>
+            </div>
+
+            <!-- Include Grants.gov Toggle -->
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="includeGrantsCheckbox" type="checkbox" checked class="w-4 h-4 rounded bg-slate-900 border-slate-600 text-emerald-500 focus:ring-emerald-500" />
+              <span class="text-slate-200 font-medium">Include Grants.gov NOFOs <span class="text-emerald-400 font-mono text-[11px]">(Keyless)</span></span>
+            </label>
+
+            <!-- Force Refresh Cache Bypass -->
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-400 hover:text-slate-200">
+              <input id="forceRefreshCheckbox" type="checkbox" class="w-3.5 h-3.5 rounded bg-slate-900 border-slate-600 text-cyan-500" />
+              <span>Bypass Session Cache</span>
+            </label>
+          </div>
+
+          <!-- Live SAM API Quota & Cache Telemetry Pill -->
+          <div class="flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-900/90 border border-slate-800 font-mono text-[11px]">
+            <span class="text-slate-400">SAM Calls Today:</span>
+            <span id="samQuotaCounter" class="text-cyan-400 font-semibold">0</span>
+            <span class="text-slate-600">|</span>
+            <span id="samCacheIndicator" class="text-emerald-400">Cache Ready</span>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: HISTORICAL SPENDING PATTERNS (USAspending.gov)                -->
+    <!-- ===================================================================== -->
+    <div id="spendingModeContainer" class="space-y-6">
+      <!-- Error / Retry Alert Banner (Hidden unless API error) -->
+      <div id="errorBanner" class="hidden rounded-2xl bg-rose-950/70 border border-rose-500/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+          <div>
+            <h3 class="text-sm font-semibold text-rose-200">USAspending API Request Issue</h3>
+            <p id="errorMessage" class="text-xs text-rose-300/90 mt-0.5">Unable to fetch live data. Please verify your NAICS/PSC codes or try again.</p>
+          </div>
+        </div>
+        <button id="retryBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-100 text-xs font-semibold transition shrink-0">
+          Retry Query
         </button>
       </div>
-      <div id="signalsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800/90 p-3 text-slate-300">
-          <span class="text-slate-400 block mb-1 font-medium">Loading live fiscal cadence...</span>
-          <div class="h-4 w-3/4 bg-slate-800 rounded animate-pulse"></div>
-        </div>
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800/90 p-3 text-slate-300">
-          <span class="text-slate-400 block mb-1 font-medium">Calculating market concentration...</span>
-          <div class="h-4 w-3/4 bg-slate-800 rounded animate-pulse"></div>
-        </div>
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800/90 p-3 text-slate-300">
-          <span class="text-slate-400 block mb-1 font-medium">Identifying dominant deliverables...</span>
-          <div class="h-4 w-3/4 bg-slate-800 rounded animate-pulse"></div>
-        </div>
-      </div>
-    </section>
 
-    <!-- 2. Top-Level Market Signal KPI Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- KPI 1: Total Obligated Spend -->
-      <div class="glass-panel rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between text-xs font-medium text-slate-400">
-          <span>Total Obligated Spend</span>
-          <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Contracts A–D</span>
+      <!-- KPI Summary Strip -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Total Obligated Spend</span>
+            <span class="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiTotalSpend" class="mt-2 text-2xl sm:text-3xl font-bold font-mono tracking-tight text-white">$0</div>
+          <p id="kpiSpendSub" class="mt-1 text-xs text-slate-400">Loading federal obligations...</p>
         </div>
-        <div id="kpiTotalSpend" class="mt-2 text-2xl sm:text-3xl font-bold font-mono text-white tracking-tight">—</div>
-        <p id="kpiSpendSub" class="mt-1.5 text-xs text-slate-400">Across top buying agencies in window</p>
-      </div>
 
-      <!-- KPI 2: Sampled Awards & Active Primes -->
-      <div class="glass-panel rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between text-xs font-medium text-slate-400">
-          <span>Active Prime Winners</span>
-          <span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">Top Cohort</span>
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Active Prime Landscape</span>
+            <span class="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiPrimeCount" class="mt-2 text-2xl sm:text-3xl font-bold font-mono tracking-tight text-white">—</div>
+          <p id="kpiPrimeSub" class="mt-1 text-xs text-slate-400">Calculating market concentration...</p>
         </div>
-        <div id="kpiPrimeCount" class="mt-2 text-2xl sm:text-3xl font-bold font-mono text-white tracking-tight">—</div>
-        <p id="kpiPrimeSub" class="mt-1.5 text-xs text-slate-400">Top 5 primes hold — of spend</p>
-      </div>
 
-      <!-- KPI 3: Average & Median Award Size -->
-      <div class="glass-panel rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between text-xs font-medium text-slate-400">
-          <span>Avg / Median Award Size</span>
-          <span class="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Top 100 Awards</span>
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Typical Award Size</span>
+            <span class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+              </svg>
+            </span>
+          </div>
+          <div id="kpiAvgAward" class="mt-2 text-2xl sm:text-3xl font-bold font-mono tracking-tight text-white">$0</div>
+          <p id="kpiMedianSub" class="mt-1 text-xs text-slate-400">Median award value in sample</p>
         </div>
-        <div id="kpiAvgAward" class="mt-2 text-2xl sm:text-3xl font-bold font-mono text-white tracking-tight">—</div>
-        <p id="kpiMedianSub" class="mt-1.5 text-xs text-slate-400">Median: — · Range: —</p>
-      </div>
 
-      <!-- KPI 4: Top Buying Agency -->
-      <div class="glass-panel rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between text-xs font-medium text-slate-400">
-          <span>Top Buying Agency</span>
-          <span id="kpiAgencyShareBadge" class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">—% Share</span>
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">Top Buying Agency</span>
+            <span id="kpiAgencyShareBadge" class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/25">0% Share</span>
+          </div>
+          <div id="kpiTopAgency" class="mt-2 text-sm sm:text-base font-bold text-white line-clamp-1">—</div>
+          <p id="kpiTopAgencySub" class="mt-1 text-xs text-slate-400 truncate">Identifying primary customer...</p>
         </div>
-        <div id="kpiTopAgency" class="mt-2 text-base sm:text-lg font-bold text-white leading-snug line-clamp-2">—</div>
-        <p id="kpiTopAgencySub" class="mt-1 text-xs text-slate-400 font-mono">— obligated</p>
-      </div>
-    </section>
+      </section>
 
-    <!-- 3. Interactive Pattern & Market Intelligence Tabs -->
-    <section class="space-y-4">
-      <!-- Tab Navigation Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-        <div class="flex flex-wrap items-center gap-2" role="tablist">
-          <button type="button" data-tab="overview" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 shadow-md shadow-sky-500/20 transition">
-            Overview & Buying Trends
-          </button>
-          <button type="button" data-tab="incumbents" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">
-            Incumbents & Subcontracting Targets
-          </button>
-          <button type="button" data-tab="awards" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition flex items-center gap-2">
-            <span>Recent Contract Awards</span>
-            <span id="awardsCountPill" class="px-1.5 py-0.5 text-[11px] font-mono rounded-md bg-slate-800 text-sky-400">0</span>
+      <!-- Automated "Pattern Signals" Strategic Synthesis Banner -->
+      <section class="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950/50 border border-cyan-500/25 p-4 sm:p-5 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-400 text-xs font-bold">⚡</span>
+            <h3 class="text-sm font-bold text-white tracking-tight">Automated GovCon Pattern Signals</h3>
+          </div>
+          <button id="bannerLookupBtn" type="button" class="text-xs text-cyan-400 hover:text-cyan-300 font-medium underline underline-offset-4 self-start sm:self-auto">
+            Discover adjacent NAICS / PSC codes →
           </button>
         </div>
-
-        <div id="activePrimeFilterPill" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs">
-          <span>Filtered to Prime: <strong id="activePrimeName" class="font-semibold"></strong></span>
-          <button id="clearPrimeFilterBtn" type="button" class="hover:text-white font-bold ml-1">&times;</button>
+        <div id="signalsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3 text-slate-400 animate-pulse">Scanning fiscal calendar cadence...</div>
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3 text-slate-400 animate-pulse">Evaluating prime concentration & teaming viability...</div>
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3 text-slate-400 animate-pulse">Mapping dominant service deliverables (PSC)...</div>
         </div>
-      </div>
+      </section>
 
-      <!-- TAB 1: OVERVIEW & BUYING TRENDS -->
-      <div id="tab-overview" class="tab-panel space-y-5">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- Chart 1: Top Buying Agencies / Sub-agencies -->
-          <div class="lg:col-span-7 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col">
+      <!-- Main Intelligence Views (Tabs) -->
+      <section class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div class="flex flex-wrap items-center gap-2" role="tablist">
+            <button type="button" data-tab="overview" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 text-slate-950 shadow-md shadow-sky-500/20 transition flex items-center gap-2">
+              <span>1. Agency & Timing Patterns</span>
+            </button>
+            <button type="button" data-tab="incumbents" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition flex items-center gap-2">
+              <span>2. Incumbents & Subcontracting</span>
+            </button>
+            <button type="button" data-tab="awards" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition flex items-center gap-2">
+              <span>3. Recent Contract Awards</span>
+              <span id="awardsCountPill" class="px-1.5 py-0.5 rounded-md text-[11px] font-mono bg-slate-800 text-sky-400">0</span>
+            </button>
+          </div>
+
+          <div id="activePrimeFilterPill" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-xs text-indigo-200">
+            <span>Filtered by Prime: <strong id="activePrimeName"></strong></span>
+            <button id="clearPrimeFilterBtn" type="button" class="text-indigo-400 hover:text-white font-bold">✕</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: AGENCY & TIMING PATTERNS -->
+        <div id="tab-overview" class="tab-panel space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Chart 1: Top Buying Agencies / Sub-agencies -->
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-sm sm:text-base font-bold text-white">Who Is Buying? (Top Federal Customers)</h3>
+                  <p class="text-xs text-slate-400">Obligated dollars ranked by buying office</p>
+                </div>
+                <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
+                  <button type="button" data-agency-level="awarding_subagency" class="agency-level-btn px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-sky-400">Sub-Agency</button>
+                  <button type="button" data-agency-level="awarding_agency" class="agency-level-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white">Department</button>
+                </div>
+              </div>
+              <div class="relative flex-1 min-h-[300px]">
+                <canvas id="agencyChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 2: Top Product & Service Codes (PSC) -->
+            <div class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col">
+              <div class="mb-3">
+                <h3 class="text-sm sm:text-base font-bold text-white">What Are They Buying? (Top PSCs)</h3>
+                <p class="text-xs text-slate-400">Product & Service Codes reveal exact deliverables</p>
+              </div>
+              <div class="relative h-[200px] mb-3">
+                <canvas id="pscChart"></canvas>
+              </div>
+              <div id="pscLegendList" class="space-y-1.5 text-xs overflow-y-auto max-h-[125px] pr-1">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 3: Spending Over Time (Quarterly / FY Surge Detector) -->
+          <div class="glass-panel rounded-2xl p-4 sm:p-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
-                <h3 class="text-sm sm:text-base font-bold text-white">Top Buying Agencies & Sub-Agencies</h3>
-                <p class="text-xs text-slate-400">Where federal dollars are actually obligated for these codes</p>
+                <h3 class="text-sm sm:text-base font-bold text-white">Federal Obligation Cadence (Q4 Fiscal Year-End Surge Detector)</h3>
+                <p class="text-xs text-slate-400">Federal Q4 (Jul–Sep) frequently accounts for 35%–50%+ of annual contract obligations</p>
               </div>
               <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 self-start">
-                <button type="button" data-agency-level="awarding_subagency" class="agency-level-btn px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-sky-400">Sub-Agencies</button>
-                <button type="button" data-agency-level="awarding_agency" class="agency-level-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white">Parent Agencies</button>
+                <button type="button" data-time-group="quarter" class="time-group-btn px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-sky-400">By Fiscal Quarter</button>
+                <button type="button" data-time-group="fiscal_year" class="time-group-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white">By Fiscal Year</button>
               </div>
             </div>
-            <div class="relative flex-1 min-h-[300px] w-full">
-              <canvas id="agencyChart"></canvas>
+            <div class="relative h-[260px] w-full">
+              <canvas id="timeChart"></canvas>
             </div>
-          </div>
-
-          <!-- Chart 2: Top Product & Service Codes (PSC) -->
-          <div class="lg:col-span-5 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col">
-            <div class="mb-4">
-              <h3 class="text-sm sm:text-base font-bold text-white">Top Product & Service Codes (PSC)</h3>
-              <p class="text-xs text-slate-400">Specific deliverables purchased inside selected NAICS</p>
-            </div>
-            <div class="relative h-[220px] w-full mb-3">
-              <canvas id="pscChart"></canvas>
-            </div>
-            <div id="pscLegendList" class="space-y-1.5 max-h-[130px] overflow-y-auto pr-1 text-xs"></div>
           </div>
         </div>
 
-        <!-- Chart 3: Spending Over Time (Quarterly / FY Surge Detector) -->
-        <div class="glass-panel rounded-2xl p-4 sm:p-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 class="text-sm sm:text-base font-bold text-white">Federal Obligation Cadence (Q4 Fiscal Year-End Surge Detector)</h3>
-              <p class="text-xs text-slate-400">Federal Q4 (Jul–Sep) frequently accounts for 35%–50%+ of annual contract obligations</p>
+        <!-- TAB 2: INCUMBENTS & SUBCONTRACTING TARGETS -->
+        <div id="tab-incumbents" class="tab-panel hidden space-y-5">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-white">Competitive Landscape & Prime Subcontracting Targets</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Analyze prime contractor dominance. High Top-5 concentration signals strong teaming/subcontracting plays; fragmented markets favor direct prime bids.</p>
+              </div>
+              <div id="concentrationSummaryBadge" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-300 shrink-0">
+                Analyzing market share...
+              </div>
             </div>
-            <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 self-start">
-              <button type="button" data-time-group="quarter" class="time-group-btn px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-sky-400">By Fiscal Quarter</button>
-              <button type="button" data-time-group="fiscal_year" class="time-group-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white">By Fiscal Year</button>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    <th class="py-3 px-3">Rank</th>
+                    <th class="py-3 px-3">Prime Contractor (Recipient)</th>
+                    <th class="py-3 px-3">UEI / Code</th>
+                    <th class="py-3 px-3 text-right">Obligated Volume</th>
+                    <th class="py-3 px-3 w-44">Market Share</th>
+                    <th class="py-3 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="incumbentsTableBody" class="divide-y divide-slate-800/70 text-sm">
+                  <tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Loading incumbent prime rankings...</td></tr>
+                </tbody>
+              </table>
             </div>
-          </div>
-          <div class="relative h-[260px] w-full">
-            <canvas id="timeChart"></canvas>
           </div>
         </div>
-      </div>
 
-      <!-- TAB 2: INCUMBENTS & SUBCONTRACTING TARGETS -->
-      <div id="tab-incumbents" class="tab-panel hidden space-y-5">
-        <div class="glass-panel rounded-2xl p-4 sm:p-5">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
-            <div>
-              <h3 class="text-base font-bold text-white">Competitive Landscape & Prime Subcontracting Targets</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Analyze prime contractor dominance. High Top-5 concentration signals strong teaming/subcontracting plays; fragmented markets favor direct prime bids.</p>
+        <!-- TAB 3: RECENT CONTRACT AWARDS & DEEP-DIVE DRAWER -->
+        <div id="tab-awards" class="tab-panel hidden space-y-4">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-white">Recent Prime Contract Awards (Click Any Row for Deep-Dive Intelligence)</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Live records from <code class="text-sky-400">/api/v2/search/spending_by_award/</code> · Inspect competition levels, offer counts, and ceilings</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="tableSearchInput" type="text" placeholder="Filter loaded awards by agency, vendor, scope..."
+                  class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 w-full sm:w-64" />
+                <button id="exportCsvBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
+                  <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                  </svg>
+                  <span>Export CSV</span>
+                </button>
+              </div>
             </div>
-            <div id="concentrationSummaryBadge" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-300 shrink-0">
-              Analyzing market share...
-            </div>
-          </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="border-b border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  <th class="py-3 px-3">Rank</th>
-                  <th class="py-3 px-3">Prime Contractor (Recipient)</th>
-                  <th class="py-3 px-3">UEI / Code</th>
-                  <th class="py-3 px-3 text-right">Obligated Volume</th>
-                  <th class="py-3 px-3 w-44">Market Share</th>
-                  <th class="py-3 px-3 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody id="incumbentsTableBody" class="divide-y divide-slate-800/70 text-sm">
-                <tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Loading incumbent prime rankings...</td></tr>
-              </tbody>
-            </table>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400 select-none">
+                    <th data-sort="Award ID" class="sort-header py-3 px-3 cursor-pointer hover:text-white">Award ID ↕</th>
+                    <th data-sort="Recipient Name" class="sort-header py-3 px-3 cursor-pointer hover:text-white">Prime Vendor ↕</th>
+                    <th data-sort="Awarding Sub Agency" class="sort-header py-3 px-3 cursor-pointer hover:text-white">Buying Sub-Agency ↕</th>
+                    <th data-sort="NAICS Code" class="sort-header py-3 px-3 cursor-pointer hover:text-white">NAICS / PSC</th>
+                    <th data-sort="Place of Performance State Code" class="sort-header py-3 px-3 cursor-pointer hover:text-white">State</th>
+                    <th data-sort="Start Date" class="sort-header py-3 px-3 cursor-pointer hover:text-white">Start Date ↕</th>
+                    <th data-sort="Award Amount" class="sort-header py-3 px-3 text-right cursor-pointer hover:text-white">Obligated ↕</th>
+                  </tr>
+                </thead>
+                <tbody id="awardsTableBody" class="divide-y divide-slate-800/70 text-xs sm:text-sm">
+                  <tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Loading live contract awards...</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
+    </div>
 
-      <!-- TAB 3: RECENT CONTRACT AWARDS & DEEP-DIVE DRAWER -->
-      <div id="tab-awards" class="tab-panel hidden space-y-4">
-        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div>
-              <h3 class="text-base font-bold text-white">Recent Prime Contract Awards (Click Any Row for Deep-Dive Intelligence)</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Live records from <code class="text-sky-400">/api/v2/search/spending_by_award/</code> · Inspect competition levels, offer counts, and ceilings</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="tableSearchInput" type="text" placeholder="Filter loaded awards by agency, vendor, scope..."
-                class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 w-full sm:w-64" />
-              <button id="exportCsvBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
-                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                </svg>
-                <span>Export CSV</span>
-              </button>
-            </div>
-          </div>
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: LIVE OPPORTUNITIES RADAR (SAM.gov v2 + Grants.gov search2)    -->
+    <!-- ===================================================================== -->
+    <div id="radarModeContainer" class="hidden space-y-5">
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="border-b border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400 select-none">
-                  <th data-sort="Award ID" class="sort-header py-3 px-3 cursor-pointer hover:text-white">Award ID ↕</th>
-                  <th data-sort="Recipient Name" class="sort-header py-3 px-3 cursor-pointer hover:text-white">Prime Vendor ↕</th>
-                  <th data-sort="Awarding Sub Agency" class="sort-header py-3 px-3 cursor-pointer hover:text-white">Buying Sub-Agency ↕</th>
-                  <th data-sort="NAICS Code" class="sort-header py-3 px-3 cursor-pointer hover:text-white">NAICS / PSC</th>
-                  <th data-sort="Place of Performance State Code" class="sort-header py-3 px-3 cursor-pointer hover:text-white">State</th>
-                  <th data-sort="Start Date" class="sort-header py-3 px-3 cursor-pointer hover:text-white">Start Date ↕</th>
-                  <th data-sort="Award Amount" class="sort-header py-3 px-3 text-right cursor-pointer hover:text-white">Obligated ↕</th>
-                </tr>
-              </thead>
-              <tbody id="awardsTableBody" class="divide-y divide-slate-800/70 text-xs sm:text-sm">
-                <tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Loading live contract awards...</td></tr>
-              </tbody>
-            </table>
+      <!-- Missing API Key / Sample Preview Callout Banner -->
+      <div id="samNoKeyBanner" class="rounded-2xl bg-gradient-to-r from-amber-950/70 via-slate-900 to-cyan-950/60 border border-amber-500/35 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">SAM.gov Key Required for Live Contract Notices</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Grants.gov Works Keyless</span>
           </div>
+          <h3 class="text-sm sm:text-base font-bold text-white">Connect Your Free SAM.gov Public API Key (Stored Locally in Your Browser)</h3>
+          <p class="text-xs text-slate-300 max-w-3xl">Your key is saved strictly in <code class="text-cyan-300">localStorage</code> on this device—never transmitted to any third-party server or committed to GitHub. Grants.gov will still return live NOFOs without a key, or you can load sample SAM.gov notices to preview the workflow.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button id="bannerEnterSamKeyBtn" type="button" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition shadow-lg shadow-cyan-500/20">
+            Enter SAM.gov API Key
+          </button>
+          <button id="loadSampleRadarBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs transition">
+            Load Sample Preview Data
+          </button>
         </div>
       </div>
-    </section>
+
+      <!-- Radar Error / Rate-Limit Alert Banner -->
+      <div id="radarErrorBanner" class="hidden rounded-2xl bg-rose-950/75 border border-rose-500/40 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <h3 id="radarErrorTitle" class="text-sm font-semibold text-rose-200">SAM.gov API Notice</h3>
+          <p id="radarErrorMessage" class="text-xs text-rose-300/90"></p>
+        </div>
+        <a id="samDirectFallbackLink" href="https://sam.gov/search/?index=opp" target="_blank" rel="noopener noreferrer"
+          class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-100 text-xs font-semibold transition shrink-0">
+          Open Matching Search on SAM.gov ↗
+        </a>
+      </div>
+
+      <!-- Radar Summary KPIs -->
+      <section class="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div class="glass-panel rounded-2xl p-4">
+          <span class="text-[11px] font-medium text-slate-400">Active Pipeline Total</span>
+          <div id="radarKpiTotal" class="mt-1 text-2xl font-bold font-mono text-white">0</div>
+          <span class="text-[11px] text-slate-500">Deduplicated opportunities</span>
+        </div>
+        <div class="glass-panel rounded-2xl p-4">
+          <span class="text-[11px] font-medium text-cyan-400">Shape the RFP</span>
+          <div id="radarKpiShape" class="mt-1 text-2xl font-bold font-mono text-cyan-300">0</div>
+          <span class="text-[11px] text-slate-500">Sources Sought & Presol</span>
+        </div>
+        <div class="glass-panel rounded-2xl p-4">
+          <span class="text-[11px] font-medium text-emerald-400">Bid Now (Active)</span>
+          <div id="radarKpiBid" class="mt-1 text-2xl font-bold font-mono text-emerald-300">0</div>
+          <span class="text-[11px] text-slate-500">Solicitations & Combined</span>
+        </div>
+        <div class="glass-panel rounded-2xl p-4">
+          <span class="text-[11px] font-medium text-amber-400">Teaming / Sub Leads</span>
+          <div id="radarKpiTeaming" class="mt-1 text-2xl font-bold font-mono text-amber-300">0</div>
+          <span class="text-[11px] text-slate-500">Recent Awards & J&As</span>
+        </div>
+        <div class="glass-panel rounded-2xl p-4 col-span-2 lg:col-span-1">
+          <span class="text-[11px] font-medium text-indigo-400">Grants.gov NOFOs</span>
+          <div id="radarKpiGrants" class="mt-1 text-2xl font-bold font-mono text-indigo-300">0</div>
+          <span class="text-[11px] text-slate-500">Forecasted & Posted</span>
+        </div>
+      </section>
+
+      <!-- Stage Pipeline Sub-Tabs & Triage Controls -->
+      <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+          <!-- Stage Tabs -->
+          <div class="flex flex-wrap items-center gap-1.5" role="tablist">
+            <button type="button" data-radar-stage="all" class="radar-stage-btn px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950 shadow-sm transition">
+              All Active (<span id="stageCount-all">0</span>)
+            </button>
+            <button type="button" data-radar-stage="shape" class="radar-stage-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">
+              Shape the RFP (<span id="stageCount-shape">0</span>)
+            </button>
+            <button type="button" data-radar-stage="bid" class="radar-stage-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">
+              Bid Now (<span id="stageCount-bid">0</span>)
+            </button>
+            <button type="button" data-radar-stage="teaming" class="radar-stage-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">
+              Teaming & Awards (<span id="stageCount-teaming">0</span>)
+            </button>
+            <button type="button" data-radar-stage="grants" class="radar-stage-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">
+              Grants & NOFOs (<span id="stageCount-grants">0</span>)
+            </button>
+            <button type="button" data-radar-stage="saved" class="radar-stage-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-cyan-300 hover:text-white border border-cyan-500/30 transition">
+              Saved Pipeline (<span id="stageCount-saved">0</span>)
+            </button>
+            <button type="button" data-radar-stage="hidden" class="radar-stage-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-400 hover:text-white border border-slate-800 transition">
+              Hidden (<span id="stageCount-hidden">0</span>)
+            </button>
+          </div>
+
+          <!-- Local Filter & Export -->
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="radarQuickFilterInput" type="text" placeholder="Filter loaded notices..."
+              class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 w-full sm:w-52" />
+            <button id="exportRadarCsvBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Opportunity Cards Feed -->
+        <div id="radarCardsContainer" class="space-y-3">
+          <div class="py-12 text-center text-slate-400 text-xs">
+            Click <strong class="text-emerald-400">Scan Radar</strong> to search live SAM.gov & Grants.gov opportunities, or click <strong class="text-slate-200">Load Sample Preview Data</strong> above.
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <!-- Slide-Over Contract Award Deep-Dive Drawer -->
+  <!-- Slide-Over Contract Award / Opportunity Deep-Dive Drawer -->
   <div id="awardDrawerBackdrop" class="fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm hidden transition-opacity"></div>
   <aside id="awardDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-2xl bg-slate-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
     <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-4 bg-slate-925">
       <div>
-        <span class="text-[11px] font-mono uppercase tracking-wider text-sky-400">Live Award Intelligence · /api/v2/awards/</span>
+        <span id="drawerSubtitleBadge" class="text-[11px] font-mono uppercase tracking-wider text-cyan-400">Live Award Intelligence · /api/v2/awards/</span>
         <h3 id="drawerAwardTitle" class="text-base sm:text-lg font-bold text-white mt-0.5">Contract Deep Dive</h3>
       </div>
       <button id="closeDrawerBtn" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
@@ -466,6 +721,51 @@
       <!-- Populated dynamically -->
     </div>
   </aside>
+
+  <!-- SAM.gov API Key Configuration Modal -->
+  <div id="samKeyModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">SAM.gov Public API Key Settings</h3>
+          <p class="text-xs text-slate-400">Stored exclusively in your browser's <code class="text-cyan-400">localStorage</code></p>
+        </div>
+        <button id="closeSamKeyModalBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs">
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-slate-300 space-y-1.5 leading-relaxed">
+          <p class="font-semibold text-cyan-300">🔒 Safe for Static Hosting (GitHub Pages)</p>
+          <p>Your SAM.gov Public API Key is saved only inside <code class="text-slate-200">localStorage.govcon_sam_api_key</code> on your local browser. It is never included in source code or sent anywhere other than <code class="text-slate-200">api.sam.gov</code>.</p>
+          <p class="text-slate-400">Need a key? Log in at <a href="https://sam.gov" target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline">SAM.gov</a> → Profile → Account Details → Public API Key.</p>
+        </div>
+
+        <div>
+          <label for="samApiKeyInput" class="block text-xs font-medium text-slate-300 mb-1.5">Paste Your SAM.gov Public API Key</label>
+          <input id="samApiKeyInput" type="password" placeholder="e.g. a1b2c3d4e5f6g7h8i9j0..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button id="clearSamKeyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold transition">
+            Remove Saved Key
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="cancelSamKeyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition">
+              Cancel
+            </button>
+            <button id="saveSamKeyBtn" type="button" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold transition">
+              Save Key & Scan Radar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Live NAICS & PSC Autocomplete Discovery Modal -->
   <div id="lookupModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
@@ -507,40 +807,58 @@
 
   <script>
     /**
-     * GovCon Pulse — Federal Market Intelligence & Pattern Explorer
-     * Connects directly to public https://api.usaspending.gov/api/v2/ endpoints.
+     * GovCon Pulse — Unified Federal Market Intelligence & Opportunity Radar
+     * Combines keyless USAspending.gov v2 analytics with SAM.gov Opportunities v2
+     * (using browser localStorage API key) and keyless Grants.gov search2.
      */
     const API_BASE = 'https://api.usaspending.gov/api/v2';
+    const SAM_OPP_API = 'https://api.sam.gov/opportunities/v2/search';
+    const GRANTS_SEARCH_API = 'https://api.grants.gov/v1/api/search2';
 
-    // Curated Industry Presets
+    const STORAGE_KEYS = {
+      SAM_API_KEY: 'govcon_sam_api_key',
+      SAVED_OPPS: 'govcon_saved_opps',
+      HIDDEN_OPPS: 'govcon_hidden_opps',
+      SAM_QUOTA: 'govcon_sam_quota_tracker'
+    };
+
+    // Curated Industry Presets (Shared across USAspending & SAM.gov / Grants.gov)
     const PRESETS = {
       it_ai: {
         label: 'IT, Software & AI Automation',
-        naics: '541511, 541512, 541519',
+        naics: '541511, 541512, 541519, 541611, 541430',
         psc: '',
-        keyword: ''
+        keyword: '',
+        radarKeyword: 'artificial intelligence automation software',
+        grantsKeyword: 'artificial intelligence data modernization'
       },
       consulting: {
         label: 'Management & Strategy Consulting',
-        naics: '541611, 541614, 541618',
+        naics: '541611, 541614, 541618, 541990',
         psc: '',
-        keyword: ''
+        keyword: '',
+        radarKeyword: 'strategy consulting program management',
+        grantsKeyword: 'technical assistance capacity building'
       },
       env_planning: {
-        label: 'Environmental & Planning Services',
-        naics: '541620, 541330',
+        label: 'Environmental & HUD Planning',
+        naics: '541620, 541330, 541690',
         psc: '',
-        keyword: ''
+        keyword: '',
+        radarKeyword: 'environmental review urban planning',
+        grantsKeyword: 'community development housing environmental'
       },
       custom: {
         label: 'Custom Query',
         naics: '541512',
         psc: 'D302',
-        keyword: ''
+        keyword: '',
+        radarKeyword: '',
+        grantsKeyword: ''
       }
     };
 
-    // Common Federal PSC Plain-English Lookup Dictionary (augments API descriptions)
+    // Common Federal PSC Plain-English Lookup Dictionary
     const PSC_HINTS = {
       'D302': 'IT & Telecom — Systems Development',
       'D306': 'IT & Telecom — Systems Analysis',
@@ -562,8 +880,101 @@
       'F108': 'Environmental Systems Protection — Remediation'
     };
 
+    // Sample Preview Opportunities (Only used when user explicitly clicks "Load Sample Preview Data")
+    const SAMPLE_RADAR_ITEMS = [
+      {
+        uid: 'sam-sample-001',
+        source: 'sam',
+        stage: 'shape',
+        typeLabel: 'Sources Sought (RFI)',
+        noticeId: 'sample-rfi-ai-001',
+        solicitationNumber: 'VA-26-RFI-0842',
+        title: 'Enterprise AI Workflow Automation & Document Triage Platform Support',
+        agency: 'DEPT OF VETERANS AFFAIRS · TECHNOLOGY ACQUISITION CENTER',
+        naics: '541511',
+        psc: 'DA01',
+        setAside: 'SDVOSBC',
+        setAsideLabel: 'SDVOSB Set-Aside',
+        state: 'VA',
+        postedDate: '11/24/2026',
+        deadline: '2026-12-12T17:00:00-05:00',
+        matchReasons: ['Matched NAICS 541511', 'Keyword: "automation"', 'Early RFI Shape Window'],
+        poc: { fullName: 'Marcus Vance, Contracting Officer', email: 'marcus.vance@va.gov', phone: '555-019-2834' },
+        descriptionText: 'The Department of Veterans Affairs is conducting market research to identify capable Service-Disabled Veteran-Owned Small Businesses (SDVOSB) able to deliver artificial intelligence workflow automation, intelligent document extraction, and cloud API integration services.',
+        uiUrl: 'https://sam.gov/search/?index=opp',
+        resourceLinks: []
+      },
+      {
+        uid: 'sam-sample-002',
+        source: 'sam',
+        stage: 'bid',
+        typeLabel: 'Combined Synopsis / Solicitation',
+        noticeId: 'sample-rfp-soft-002',
+        solicitationNumber: 'W912HN-26-Q-0119',
+        title: 'Custom Web Application Modernization & Data Analytics Dashboard',
+        agency: 'DEPT OF DEFENSE · DEPT OF THE ARMY · USACE SAVANNAH',
+        naics: '541512',
+        psc: 'D302',
+        setAside: 'SBA',
+        setAsideLabel: 'Total Small Business (SBA)',
+        state: 'SC',
+        postedDate: '11/19/2026',
+        deadline: '2026-12-04T14:00:00-05:00',
+        matchReasons: ['Matched NAICS 541512', 'State: SC', 'Small Business Set-Aside'],
+        poc: { fullName: 'Elena Rostova, Contract Specialist', email: 'elena.rostova@usace.army.mil', phone: '555-014-7721' },
+        descriptionText: 'USACE Savannah District requires full-stack web software engineering, geospatial data visualization, and automated reporting pipelines to modernize regional infrastructure project tracking.',
+        uiUrl: 'https://sam.gov/search/?index=opp',
+        resourceLinks: []
+      },
+      {
+        uid: 'sam-sample-003',
+        source: 'sam',
+        stage: 'teaming',
+        typeLabel: 'Award Notice (Subcontract Lead)',
+        noticeId: 'sample-awd-003',
+        solicitationNumber: '70RSAT26C00000041',
+        title: 'Award Notice: DHS Enterprise Cloud & AI Governance Advisory Services ($18.4M)',
+        agency: 'DEPT OF HOMELAND SECURITY · SCIENCE & TECHNOLOGY DIRECTORATE',
+        naics: '541611',
+        psc: 'R408',
+        setAside: 'NONE',
+        setAsideLabel: 'Unrestricted · Prime Awardee: Booz Allen Hamilton',
+        state: 'DC',
+        postedDate: '11/21/2026',
+        deadline: '',
+        matchReasons: ['Matched NAICS 541611', 'Prime Subcontracting Target'],
+        poc: { fullName: 'Devon Brooks, Contracting Officer', email: 'devon.brooks@hq.dhs.gov', phone: '555-011-9044' },
+        descriptionText: 'Award notice for multi-year management consulting, AI governance framework implementation, and technical program management support. Small business subcontracting plan required.',
+        uiUrl: 'https://sam.gov/search/?index=opp',
+        resourceLinks: []
+      },
+      {
+        uid: 'grants-sample-001',
+        source: 'grants',
+        stage: 'grants',
+        typeLabel: 'Posted Grant / NOFO',
+        noticeId: '358912',
+        solicitationNumber: 'HUD-CDBG-MIT-26-04',
+        title: 'Community Resilience, Environmental Review & Data Modernization Technical Assistance',
+        agency: 'Department of Housing and Urban Development (HUD)',
+        naics: 'ALN 14.228',
+        psc: 'Cooperative Agreement',
+        setAside: 'GRANT',
+        setAsideLabel: 'Nonprofits, Universities, Small Businesses & Local Gov',
+        state: 'US',
+        postedDate: '11/15/2026',
+        deadline: '2027-01-15',
+        matchReasons: ['Grants.gov Posted NOFO', 'Keyword: "modernization"'],
+        poc: { fullName: 'HUD Technical Assistance Desk', email: 'cpd_grants@hud.gov', phone: '—' },
+        descriptionText: 'Funding to provide technical assistance, NEPA environmental review capacity building, and digital data modernization tools to state and local CDBG grantees.',
+        uiUrl: 'https://www.grants.gov/search-results-detail/358912',
+        resourceLinks: []
+      }
+    ];
+
     // Application State
     const state = {
+      appMode: 'spending', // 'spending' | 'radar'
       activePreset: 'it_ai',
       agencyLevel: 'awarding_subagency',
       timeGroup: 'quarter',
@@ -582,8 +993,108 @@
         pscs: [],
         timeSeries: [],
         recipients: []
-      }
+      },
+      // Radar State
+      radarItems: [],
+      radarStage: 'all',
+      savedOpps: {},
+      hiddenOpps: {},
+      sessionCache: {}
     };
+
+    // Load Persisted Triage & Quota State from localStorage
+    function loadPersistedState() {
+      try {
+        state.savedOpps = JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED_OPPS) || '{}');
+        state.hiddenOpps = JSON.parse(localStorage.getItem(STORAGE_KEYS.HIDDEN_OPPS) || '{}');
+      } catch (_) {
+        state.savedOpps = {};
+        state.hiddenOpps = {};
+      }
+      updateSamKeyUI();
+      updateQuotaUI();
+      updateSavedCountBadges();
+    }
+
+    function getSamApiKey() {
+      return (localStorage.getItem(STORAGE_KEYS.SAM_API_KEY) || '').trim();
+    }
+
+    function updateSamKeyUI() {
+      const key = getSamApiKey();
+      const dot = document.getElementById('samKeyStatusDot');
+      const label = document.getElementById('samKeyStatusLabel');
+      const noKeyBanner = document.getElementById('samNoKeyBanner');
+
+      if (key) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = `SAM Key: •••${key.slice(-4)}`;
+        if (noKeyBanner) noKeyBanner.classList.add('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'SAM Key: Missing';
+        if (noKeyBanner) noKeyBanner.classList.remove('hidden');
+      }
+    }
+
+    // Track daily SAM.gov API calls in localStorage so user avoids hitting personal rate caps
+    function incrementSamQuota(callsMade = 1) {
+      const today = new Date().toISOString().slice(0, 10);
+      let tracker = { date: today, count: 0 };
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.SAM_QUOTA) || 'null');
+        if (raw && raw.date === today) tracker = raw;
+      } catch (_) {}
+      tracker.count += callsMade;
+      localStorage.setItem(STORAGE_KEYS.SAM_QUOTA, JSON.stringify(tracker));
+      updateQuotaUI();
+    }
+
+    function updateQuotaUI() {
+      const today = new Date().toISOString().slice(0, 10);
+      let count = 0;
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.SAM_QUOTA) || 'null');
+        if (raw && raw.date === today) count = raw.count || 0;
+      } catch (_) {}
+      const el = document.getElementById('samQuotaCounter');
+      if (el) el.textContent = count;
+    }
+
+    function updateSavedCountBadges() {
+      const count = Object.keys(state.savedOpps).length;
+      const headerBadge = document.getElementById('headerSavedCount');
+      const tabBadge = document.getElementById('stageCount-saved');
+      if (headerBadge) headerBadge.textContent = count;
+      if (tabBadge) tabBadge.textContent = count;
+    }
+
+    // Switch Top App Mode ('spending' vs 'radar')
+    function switchAppMode(mode) {
+      state.appMode = mode;
+      const isSpending = mode === 'spending';
+
+      document.getElementById('spendingModeContainer').classList.toggle('hidden', !isSpending);
+      document.getElementById('radarModeContainer').classList.toggle('hidden', isSpending);
+      document.getElementById('queryForm').classList.toggle('hidden', !isSpending);
+      document.getElementById('radarForm').classList.toggle('hidden', isSpending);
+
+      const spendBtn = document.getElementById('modeSpendingBtn');
+      const radarBtn = document.getElementById('modeRadarBtn');
+
+      spendBtn.className = isSpending
+        ? 'app-mode-btn flex-1 lg:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950 shadow-sm transition flex items-center justify-center gap-1.5'
+        : 'app-mode-btn flex-1 lg:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5';
+
+      radarBtn.className = !isSpending
+        ? 'app-mode-btn flex-1 lg:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 shadow-sm transition flex items-center justify-center gap-1.5'
+        : 'app-mode-btn flex-1 lg:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5';
+
+      // Auto-trigger radar scan if switching to radar for first time and key is configured
+      if (!isSpending && state.radarItems.length === 0 && getSamApiKey()) {
+        runOpportunityRadar();
+      }
+    }
 
     // Utility: Currency Formatting
     function formatCurrency(num, compact = true) {
@@ -1218,7 +1729,9 @@
       const drawer = document.getElementById('awardDrawer');
       const content = document.getElementById('drawerContent');
       const title = document.getElementById('drawerAwardTitle');
+      const badge = document.getElementById('drawerSubtitleBadge');
 
+      badge.textContent = 'Live Award Intelligence · /api/v2/awards/';
       backdrop.classList.remove('hidden');
       requestAnimationFrame(() => drawer.classList.remove('translate-x-full'));
 
@@ -1403,6 +1916,14 @@
               existing.push(c);
               input.value = existing.join(', ');
             }
+            if (t === 'naics') {
+              const radarInput = document.getElementById('radarNaicsInput');
+              const radarExisting = radarInput.value.split(',').map(s => s.trim()).filter(Boolean);
+              if (!radarExisting.includes(c)) {
+                radarExisting.push(c);
+                radarInput.value = radarExisting.join(', ');
+              }
+            }
             showToast(`Added ${t.toUpperCase()} ${c} to active filter`);
           });
         });
@@ -1460,9 +1981,694 @@
       });
     }
 
+    // =========================================================================
+    // LIVE OPPORTUNITIES RADAR ENGINE (SAM.gov Opportunities v2 + Grants.gov)
+    // =========================================================================
+
+    function formatSamDate(dateObj) {
+      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const dd = String(dateObj.getDate()).padStart(2, '0');
+      const yyyy = dateObj.getFullYear();
+      return `${mm}/${dd}/${yyyy}`;
+    }
+
+    function classifySamStage(ptypeCode = '', typeText = '') {
+      const code = String(ptypeCode || '').toLowerCase();
+      const label = String(typeText || '').toLowerCase();
+      if (code === 'r' || code === 'p' || label.includes('sources sought') || label.includes('presolicitation')) {
+        return 'shape';
+      }
+      if (code === 'a' || code === 'u' || label.includes('award') || label.includes('sole source') || label.includes('justification')) {
+        return 'teaming';
+      }
+      return 'bid';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightKeywords(text, keywords) {
+      const safe = escapeHtml(text);
+      if (!keywords || keywords.length === 0) return safe;
+      const escapedTerms = keywords
+        .map(k => k.trim())
+        .filter(k => k.length >= 2)
+        .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      if (escapedTerms.length === 0) return safe;
+      const regex = new RegExp(`(${escapedTerms.join('|')})`, 'gi');
+      return safe.replace(regex, '<mark class="sow-highlight">$1</mark>');
+    }
+
+    function getDaysRemainingBadge(deadlineStr) {
+      if (!deadlineStr) return '<span class="text-slate-500 font-mono text-[11px]">No Deadline Listed</span>';
+      const parsed = new Date(deadlineStr);
+      if (isNaN(parsed.getTime())) {
+        return `<span class="text-slate-300 font-mono text-[11px]">Due: ${escapeHtml(deadlineStr)}</span>`;
+      }
+      const diffDays = Math.ceil((parsed.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) {
+        return `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono text-[11px]">Closed (${Math.abs(diffDays)}d ago)</span>`;
+      }
+      if (diffDays <= 5) {
+        return `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 font-mono text-[11px] font-semibold">Urgent · ${diffDays}d left</span>`;
+      }
+      if (diffDays <= 14) {
+        return `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono text-[11px]">Due in ${diffDays}d</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 font-mono text-[11px]">${diffDays}d remaining</span>`;
+    }
+
+    async function fetchSamOpportunitiesForNaics(apiKey, naicsCode, paramsBase) {
+      const url = new URL(SAM_OPP_API);
+      url.searchParams.set('api_key', apiKey);
+      url.searchParams.set('postedFrom', paramsBase.postedFrom);
+      url.searchParams.set('postedTo', paramsBase.postedTo);
+      url.searchParams.set('limit', '50');
+      url.searchParams.set('offset', '0');
+      url.searchParams.set('ptype', 'r,p,o,k,a,u');
+
+      if (naicsCode) url.searchParams.set('ncode', naicsCode);
+      if (paramsBase.state && paramsBase.state !== 'ALL') url.searchParams.set('state', paramsBase.state);
+      if (paramsBase.setAside && paramsBase.setAside !== 'ALL' && paramsBase.setAside !== 'NONE') {
+        url.searchParams.set('typeOfSetAside', paramsBase.setAside);
+      }
+
+      const res = await fetch(url.toString());
+      incrementSamQuota(1);
+
+      if (!res.ok) {
+        let msg = `SAM.gov HTTP ${res.status}`;
+        try {
+          const errData = await res.json();
+          if (errData.error?.message) msg = errData.error.message;
+          else if (errData.message) msg = errData.message;
+        } catch (_) {}
+        throw new Error(msg);
+      }
+      const data = await res.json();
+      return data.opportunitiesData || [];
+    }
+
+    async function fetchGrantsOpportunities(keywordText) {
+      const body = {
+        rows: 25,
+        keyword: keywordText || 'technology modernization',
+        oppStatuses: 'forecasted|posted',
+        sortBy: 'openDate|desc'
+      };
+      const res = await fetch(GRANTS_SEARCH_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(`Grants.gov HTTP ${res.status}`);
+      const json = await res.json();
+      return json.data?.oppHits || [];
+    }
+
+    async function runOpportunityRadar() {
+      const radarErrorBanner = document.getElementById('radarErrorBanner');
+      const container = document.getElementById('radarCardsContainer');
+      const cacheBadge = document.getElementById('samCacheIndicator');
+      radarErrorBanner.classList.add('hidden');
+
+      const apiKey = getSamApiKey();
+      const naicsRaw = document.getElementById('radarNaicsInput').value.trim();
+      const keywordRaw = document.getElementById('radarKeywordInput').value.trim();
+      const setAside = document.getElementById('radarSetAsideSelect').value;
+      const stateCode = document.getElementById('radarStateSelect').value;
+      const lookbackDays = parseInt(document.getElementById('radarLookbackSelect').value, 10) || 30;
+      const sweepMode = document.getElementById('radarSweepModeSelect').value;
+      const includeGrants = document.getElementById('includeGrantsCheckbox').checked;
+      const forceRefresh = document.getElementById('forceRefreshCheckbox').checked;
+
+      const naicsList = naicsRaw
+        .split(',')
+        .map(s => s.trim().replace(/[^0-9]/g, ''))
+        .filter(Boolean)
+        .slice(0, sweepMode === 'fanout' ? 4 : 1);
+
+      const keywords = keywordRaw
+        .split(/[\s,]+/)
+        .map(s => s.trim().toLowerCase())
+        .filter(s => s.length >= 2);
+
+      const cacheKey = JSON.stringify({ naicsList, keywordRaw, setAside, stateCode, lookbackDays, sweepMode, includeGrants, hasKey: !!apiKey });
+      if (!forceRefresh && state.sessionCache[cacheKey]) {
+        state.radarItems = state.sessionCache[cacheKey];
+        cacheBadge.textContent = 'Served from Session Cache (0 Calls)';
+        renderRadarPipeline();
+        showToast('Loaded cached radar results (0 SAM API calls used)');
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="py-12 text-center space-y-2">
+          <div class="inline-block w-6 h-6 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
+          <p class="text-xs text-slate-300">Scanning ${apiKey ? 'SAM.gov Opportunities v2' : 'SAM.gov (skipped — no key)'}${includeGrants ? ' & Grants.gov NOFOs' : ''}...</p>
+        </div>
+      `;
+
+      const now = new Date();
+      const fromDate = new Date(now);
+      fromDate.setDate(fromDate.getDate() - lookbackDays);
+
+      const paramsBase = {
+        postedFrom: formatSamDate(fromDate),
+        postedTo: formatSamDate(now),
+        state: stateCode,
+        setAside
+      };
+
+      const mergedMap = new Map();
+      const errors = [];
+
+      // 1. Query SAM.gov if API key is present
+      if (apiKey) {
+        const codesToQuery = naicsList.length > 0 ? naicsList : [''];
+        for (const code of codesToQuery) {
+          try {
+            const opps = await fetchSamOpportunitiesForNaics(apiKey, code, paramsBase);
+            opps.forEach(opp => {
+              const nid = opp.noticeId || opp.solicitationNumber || Math.random().toString(36).slice(2);
+              const uid = `sam-${nid}`;
+              const rawSetAside = opp.typeOfSetAside || 'NONE';
+
+              // Filter for 'NONE' (Unrestricted / Prime Teaming) if user specifically requested it
+              if (setAside === 'NONE' && rawSetAside && rawSetAside !== 'NONE') return;
+
+              const title = opp.title || 'Untitled Federal Opportunity';
+              const orgPath = opp.fullParentPathName || opp.department || 'Federal Agency';
+              const descSnippet = typeof opp.description === 'string' && !opp.description.startsWith('http')
+                ? opp.description
+                : '';
+
+              const haystack = `${title} ${orgPath} ${descSnippet} ${opp.solicitationNumber || ''}`.toLowerCase();
+              const matchedKws = keywords.filter(kw => haystack.includes(kw));
+
+              const reasons = [];
+              if (code) reasons.push(`NAICS ${code}`);
+              if (opp.typeOfSetAsideDescription) reasons.push(opp.typeOfSetAsideDescription);
+              matchedKws.slice(0, 2).forEach(k => reasons.push(`Match: "${k}"`));
+
+              const primaryPoc = Array.isArray(opp.pointOfContact) && opp.pointOfContact.length > 0
+                ? opp.pointOfContact[0]
+                : {};
+
+              if (!mergedMap.has(uid)) {
+                mergedMap.set(uid, {
+                  uid,
+                  source: 'sam',
+                  stage: classifySamStage(opp.baseType || opp.type, opp.type),
+                  typeLabel: opp.type || 'Contract Notice',
+                  noticeId: nid,
+                  solicitationNumber: opp.solicitationNumber || nid.slice(0, 12),
+                  title,
+                  agency: orgPath,
+                  naics: opp.naicsCode || code || '—',
+                  psc: opp.classificationCode || '—',
+                  setAside: rawSetAside,
+                  setAsideLabel: opp.typeOfSetAsideDescription || (rawSetAside === 'NONE' ? 'Unrestricted / Full & Open' : rawSetAside),
+                  state: opp.placeOfPerformance?.state?.code || opp.officeAddress?.state || 'US',
+                  postedDate: opp.postedDate || '—',
+                  deadline: opp.responseDeadLine || '',
+                  matchReasons: reasons,
+                  keywordHits: matchedKws.length,
+                  poc: {
+                    fullName: primaryPoc.fullName || 'Contracting Office',
+                    email: primaryPoc.email || '',
+                    phone: primaryPoc.phone || ''
+                  },
+                  descriptionUrl: typeof opp.description === 'string' && opp.description.startsWith('http') ? opp.description : '',
+                  descriptionText: descSnippet || 'Click "Inspect SOW & Details" to fetch the full Statement of Work text from SAM.gov.',
+                  uiUrl: opp.uiLink || `https://sam.gov/opp/${nid}/view`,
+                  resourceLinks: Array.isArray(opp.resourceLinks) ? opp.resourceLinks : []
+                });
+              }
+            });
+          } catch (err) {
+            errors.push(`SAM.gov (${code || 'All'}): ${err.message}`);
+          }
+        }
+      }
+
+      // 2. Query Grants.gov (Keyless) if toggled on
+      if (includeGrants) {
+        try {
+          const hits = await fetchGrantsOpportunities(keywordRaw);
+          hits.forEach(hit => {
+            const gid = String(hit.id || hit.number || Math.random().toString(36).slice(2));
+            const uid = `grants-${gid}`;
+            const title = hit.title || 'Untitled Federal Grant Opportunity';
+            const agency = hit.agency || hit.agencyCode || 'Federal Grantmaking Agency';
+            const matchedKws = keywords.filter(kw => `${title} ${agency}`.toLowerCase().includes(kw));
+
+            mergedMap.set(uid, {
+              uid,
+              source: 'grants',
+              stage: 'grants',
+              typeLabel: hit.oppStatus === 'forecasted' ? 'Forecasted Grant' : 'Posted Grant / NOFO',
+              noticeId: gid,
+              solicitationNumber: hit.number || gid,
+              title,
+              agency,
+              naics: Array.isArray(hit.alnList) && hit.alnList.length ? `ALN ${hit.alnList.join(', ')}` : 'Federal Grant',
+              psc: 'Assistance / NOFO',
+              setAside: 'GRANT',
+              setAsideLabel: 'Federal Financial Assistance / Cooperative Agreement',
+              state: 'US',
+              postedDate: hit.openDate || '—',
+              deadline: hit.closeDate || '',
+              matchReasons: ['Grants.gov Live', ...matchedKws.slice(0, 2).map(k => `Match: "${k}"`)],
+              keywordHits: matchedKws.length,
+              poc: { fullName: agency, email: '', phone: '' },
+              descriptionText: `Opportunity Number ${hit.number || gid} issued by ${agency}. Status: ${hit.oppStatus || 'Open'}. Click through to Grants.gov for full eligibility and NOFO package.`,
+              uiUrl: `https://www.grants.gov/search-results-detail/${gid}`,
+              resourceLinks: []
+            });
+          });
+        } catch (err) {
+          errors.push(`Grants.gov: ${err.message}`);
+        }
+      }
+
+      const results = Array.from(mergedMap.values()).sort((a, b) => (b.keywordHits || 0) - (a.keywordHits || 0));
+      state.radarItems = results;
+      state.sessionCache[cacheKey] = results;
+      cacheBadge.textContent = `Cached (${results.length} items)`;
+
+      if (errors.length > 0) {
+        document.getElementById('radarErrorTitle').textContent = 'Partial Radar Warning';
+        document.getElementById('radarErrorMessage').textContent = errors.join(' | ');
+        const samSearchUrl = `https://sam.gov/search/?index=opp&page=1&sort=-modifiedDate&sfm%5Bstatus%5D%5Bis_active%5D=true${keywordRaw ? `&q=${encodeURIComponent(keywordRaw)}` : ''}`;
+        document.getElementById('samDirectFallbackLink').href = samSearchUrl;
+        radarErrorBanner.classList.remove('hidden');
+      }
+
+      renderRadarPipeline();
+    }
+
+    function renderRadarPipeline() {
+      const container = document.getElementById('radarCardsContainer');
+      const quickFilter = document.getElementById('radarQuickFilterInput').value.trim().toLowerCase();
+      const keywordRaw = document.getElementById('radarKeywordInput').value.trim();
+      const keywords = keywordRaw.split(/[\s,]+/).map(s => s.trim()).filter(s => s.length >= 2);
+
+      // Partition items accounting for hidden & saved
+      const activeItems = state.radarItems.filter(item => !state.hiddenOpps[item.uid]);
+      const hiddenItems = state.radarItems.filter(item => !!state.hiddenOpps[item.uid]);
+      const savedList = Object.values(state.savedOpps);
+
+      const shapeItems = activeItems.filter(i => i.stage === 'shape');
+      const bidItems = activeItems.filter(i => i.stage === 'bid');
+      const teamingItems = activeItems.filter(i => i.stage === 'teaming');
+      const grantItems = activeItems.filter(i => i.stage === 'grants');
+
+      // Update KPI strip & Stage Tab counts
+      document.getElementById('radarKpiTotal').textContent = activeItems.length;
+      document.getElementById('radarKpiShape').textContent = shapeItems.length;
+      document.getElementById('radarKpiBid').textContent = bidItems.length;
+      document.getElementById('radarKpiTeaming').textContent = teamingItems.length;
+      document.getElementById('radarKpiGrants').textContent = grantItems.length;
+
+      document.getElementById('stageCount-all').textContent = activeItems.length;
+      document.getElementById('stageCount-shape').textContent = shapeItems.length;
+      document.getElementById('stageCount-bid').textContent = bidItems.length;
+      document.getElementById('stageCount-teaming').textContent = teamingItems.length;
+      document.getElementById('stageCount-grants').textContent = grantItems.length;
+      document.getElementById('stageCount-hidden').textContent = hiddenItems.length;
+      updateSavedCountBadges();
+
+      let pool = activeItems;
+      if (state.radarStage === 'shape') pool = shapeItems;
+      else if (state.radarStage === 'bid') pool = bidItems;
+      else if (state.radarStage === 'teaming') pool = teamingItems;
+      else if (state.radarStage === 'grants') pool = grantItems;
+      else if (state.radarStage === 'saved') pool = savedList;
+      else if (state.radarStage === 'hidden') pool = hiddenItems;
+
+      if (quickFilter) {
+        pool = pool.filter(item =>
+          `${item.title} ${item.agency} ${item.solicitationNumber} ${item.naics} ${item.descriptionText}`
+            .toLowerCase()
+            .includes(quickFilter)
+        );
+      }
+
+      if (pool.length === 0) {
+        container.innerHTML = `
+          <div class="py-10 text-center text-slate-400 text-xs space-y-2">
+            <p>No opportunities in the <strong class="text-slate-200">${state.radarStage.toUpperCase()}</strong> view for the current filters.</p>
+            <p class="text-slate-500">Try broadening your lookback window to 90 days, enabling Multi-NAICS Fan-Out, or loading sample preview data.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = pool.map(item => {
+        const isSaved = !!state.savedOpps[item.uid];
+        const isHidden = !!state.hiddenOpps[item.uid];
+
+        const stageBadgeColors = {
+          shape: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+          bid: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          teaming: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          grants: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+        };
+        const badgeClass = stageBadgeColors[item.stage] || 'bg-slate-800 text-slate-300 border-slate-700';
+
+        const highlightedTitle = highlightKeywords(item.title, keywords);
+        const highlightedDesc = highlightKeywords((item.descriptionText || '').slice(0, 260), keywords);
+
+        return `
+          <article class="rounded-2xl bg-slate-950/85 border border-slate-800 hover:border-slate-700 p-4 transition space-y-3">
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+              <div class="space-y-1.5 min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold border ${badgeClass}">
+                    ${escapeHtml(item.typeLabel)}
+                  </span>
+                  <span class="font-mono text-xs text-slate-400">${escapeHtml(item.solicitationNumber)}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 font-mono text-[11px] text-slate-300">
+                    ${escapeHtml(item.naics)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[11px] text-emerald-300">
+                    ${escapeHtml(item.setAsideLabel)}
+                  </span>
+                  ${getDaysRemainingBadge(item.deadline)}
+                </div>
+
+                <h4 class="text-sm sm:text-base font-bold text-white leading-snug">
+                  ${highlightedTitle}
+                </h4>
+
+                <p class="text-xs font-medium text-slate-400">
+                  ${escapeHtml(item.agency)} · <span class="font-mono text-slate-300">${escapeHtml(item.state || 'US')}</span> · Posted ${escapeHtml(item.postedDate)}
+                </p>
+              </div>
+
+              <!-- Action Controls -->
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" data-uid="${escapeHtml(item.uid)}" class="radar-inspect-btn px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-semibold transition">
+                  Inspect SOW & Details
+                </button>
+                <button type="button" data-naics="${escapeHtml(item.naics)}" data-agency="${escapeHtml(item.agency)}" class="radar-incumbent-btn px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-xs font-semibold transition" title="Check historical winners on USAspending">
+                  Check Incumbents ↗
+                </button>
+                <button type="button" data-uid="${escapeHtml(item.uid)}" class="radar-save-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition ${isSaved ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'}">
+                  ${isSaved ? '★ Saved' : '☆ Save'}
+                </button>
+                <button type="button" data-uid="${escapeHtml(item.uid)}" class="radar-hide-btn px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-200 text-xs transition">
+                  ${isHidden ? 'Restore' : 'Hide'}
+                </button>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+              ${highlightedDesc}${(item.descriptionText || '').length > 260 ? '…' : ''}
+            </p>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/70 text-[11px]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-slate-500">Radar Signals:</span>
+                ${(item.matchReasons || []).map(r => `<span class="px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-800">${escapeHtml(r)}</span>`).join('')}
+              </div>
+              <a href="${escapeHtml(item.uiUrl)}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-semibold">
+                Open Official Notice (${item.source === 'grants' ? 'Grants.gov' : 'SAM.gov'}) ↗
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Bind card actions
+      container.querySelectorAll('.radar-save-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const uid = btn.getAttribute('data-uid');
+          const item = state.radarItems.find(i => i.uid === uid) || state.savedOpps[uid];
+          if (!item) return;
+          if (state.savedOpps[uid]) {
+            delete state.savedOpps[uid];
+            showToast('Removed from Saved Pipeline');
+          } else {
+            state.savedOpps[uid] = item;
+            showToast('Saved opportunity to your Pipeline');
+          }
+          localStorage.setItem(STORAGE_KEYS.SAVED_OPPS, JSON.stringify(state.savedOpps));
+          renderRadarPipeline();
+        });
+      });
+
+      container.querySelectorAll('.radar-hide-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const uid = btn.getAttribute('data-uid');
+          if (state.hiddenOpps[uid]) {
+            delete state.hiddenOpps[uid];
+            showToast('Opportunity restored');
+          } else {
+            state.hiddenOpps[uid] = true;
+            showToast('Opportunity hidden from active radar');
+          }
+          localStorage.setItem(STORAGE_KEYS.HIDDEN_OPPS, JSON.stringify(state.hiddenOpps));
+          renderRadarPipeline();
+        });
+      });
+
+      container.querySelectorAll('.radar-incumbent-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rawNaics = btn.getAttribute('data-naics') || '';
+          const cleanNaics = rawNaics.replace(/[^0-9]/g, '');
+          if (cleanNaics) {
+            document.getElementById('naicsInput').value = cleanNaics;
+          }
+          switchAppMode('spending');
+          switchTab('incumbents');
+          runMarketAnalysis();
+          showToast(`Cross-referencing historical incumbents for NAICS ${cleanNaics || 'selected sector'}`);
+        });
+      });
+
+      container.querySelectorAll('.radar-inspect-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const uid = btn.getAttribute('data-uid');
+          const item = state.radarItems.find(i => i.uid === uid) || state.savedOpps[uid];
+          if (item) openOpportunityDeepDive(item);
+        });
+      });
+    }
+
+    async function openOpportunityDeepDive(item) {
+      const backdrop = document.getElementById('awardDrawerBackdrop');
+      const drawer = document.getElementById('awardDrawer');
+      const content = document.getElementById('drawerContent');
+      const title = document.getElementById('drawerAwardTitle');
+      const badge = document.getElementById('drawerSubtitleBadge');
+
+      badge.textContent = item.source === 'grants'
+        ? 'Grants.gov Opportunity Dossier'
+        : 'SAM.gov Live Opportunity & SOW Dossier';
+      title.textContent = `${item.solicitationNumber} · ${item.title}`;
+
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => drawer.classList.remove('translate-x-full'));
+
+      let fullDescription = item.descriptionText || '';
+      const apiKey = getSamApiKey();
+
+      // Fetch full SAM.gov description body if descriptionUrl is provided and API key exists
+      if (item.source === 'sam' && item.descriptionUrl && apiKey) {
+        content.innerHTML = `<div class="p-6 text-center text-xs text-cyan-300 animate-pulse">Fetching full Statement of Work description from SAM.gov...</div>`;
+        try {
+          const descUrl = new URL(item.descriptionUrl);
+          descUrl.searchParams.set('api_key', apiKey);
+          const res = await fetch(descUrl.toString());
+          incrementSamQuota(1);
+          if (res.ok) {
+            const descJson = await res.json();
+            if (descJson.description) {
+              // Strip basic HTML tags returned by SAM description endpoint safely
+              const tmp = document.createElement('div');
+              tmp.innerHTML = descJson.description;
+              fullDescription = tmp.textContent || tmp.innerText || fullDescription;
+              item.descriptionText = fullDescription;
+            }
+          }
+        } catch (_) {}
+      }
+
+      const keywords = document.getElementById('radarKeywordInput').value
+        .split(/[\s,]+/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 2);
+
+      content.innerHTML = `
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-950/60 to-slate-950 border border-emerald-500/30 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">${escapeHtml(item.typeLabel)}</span>
+            ${getDaysRemainingBadge(item.deadline)}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-800">
+              <span class="text-slate-400 block">Set-Aside Status</span>
+              <span class="text-emerald-300 font-semibold mt-1 block">${escapeHtml(item.setAsideLabel)}</span>
+            </div>
+            <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-800">
+              <span class="text-slate-400 block">Classification</span>
+              <span class="font-mono text-white mt-1 block">${escapeHtml(item.naics)} · PSC ${escapeHtml(item.psc)}</span>
+            </div>
+            <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-800">
+              <span class="text-slate-400 block">Location & Posted</span>
+              <span class="font-mono text-slate-200 mt-1 block">${escapeHtml(item.state)} · ${escapeHtml(item.postedDate)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-2">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Point of Contact & Contracting Office</h4>
+          <p class="text-xs text-slate-300">${escapeHtml(item.agency)}</p>
+          <div class="flex flex-wrap gap-4 pt-1 text-xs font-mono text-cyan-300">
+            <span>${escapeHtml(item.poc?.fullName || 'Contracting Officer')}</span>
+            ${item.poc?.email ? `<a href="mailto:${escapeHtml(item.poc.email)}" class="underline">${escapeHtml(item.poc.email)}</a>` : ''}
+            ${item.poc?.phone ? `<span>${escapeHtml(item.poc.phone)}</span>` : ''}
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-2">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Statement of Work / Opportunity Synopsis</h4>
+          <div class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line max-h-80 overflow-y-auto pr-1">
+            ${highlightKeywords(fullDescription, keywords)}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+          <a href="${escapeHtml(item.uiUrl)}" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition">
+            <span>Open Official Solicitation & Attachments ↗</span>
+          </a>
+        </div>
+      `;
+    }
+
+    function exportRadarCsv() {
+      if (state.radarItems.length === 0) {
+        showToast('No radar opportunities loaded to export.');
+        return;
+      }
+      const headers = ['Source', 'Stage', 'Notice Type', 'Solicitation ID', 'Title', 'Agency', 'NAICS/ALN', 'Set-Aside', 'State', 'Posted Date', 'Deadline', 'URL'];
+      const rows = [headers.join(',')];
+      state.radarItems.forEach(item => {
+        const vals = [
+          item.source,
+          item.stage,
+          item.typeLabel,
+          item.solicitationNumber,
+          item.title,
+          item.agency,
+          item.naics,
+          item.setAsideLabel,
+          item.state,
+          item.postedDate,
+          item.deadline,
+          item.uiUrl
+        ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`);
+        rows.push(vals.join(','));
+      });
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `govcon_opportunity_radar_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${state.radarItems.length} radar opportunities to CSV`);
+    }
+
     // Event Bindings
     document.addEventListener('DOMContentLoaded', () => {
-      // Preset buttons
+      loadPersistedState();
+
+      // Top App Mode Switcher ('spending' vs 'radar')
+      document.querySelectorAll('.app-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchAppMode(btn.getAttribute('data-app-mode'));
+        });
+      });
+
+      // SAM.gov API Key Modal Controls
+      const samKeyModal = document.getElementById('samKeyModal');
+      const openSamKeyModal = () => {
+        document.getElementById('samApiKeyInput').value = getSamApiKey();
+        samKeyModal.classList.remove('hidden');
+        samKeyModal.classList.add('flex');
+        document.getElementById('samApiKeyInput').focus();
+      };
+      const closeSamKeyModal = () => {
+        samKeyModal.classList.add('hidden');
+        samKeyModal.classList.remove('flex');
+      };
+
+      document.getElementById('openSamKeyModalBtn').addEventListener('click', openSamKeyModal);
+      document.getElementById('bannerEnterSamKeyBtn').addEventListener('click', openSamKeyModal);
+      document.getElementById('closeSamKeyModalBtn').addEventListener('click', closeSamKeyModal);
+      document.getElementById('cancelSamKeyBtn').addEventListener('click', closeSamKeyModal);
+
+      document.getElementById('saveSamKeyBtn').addEventListener('click', () => {
+        const val = document.getElementById('samApiKeyInput').value.trim();
+        if (!val) {
+          showToast('Please paste a valid SAM.gov API key first.');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.SAM_API_KEY, val);
+        updateSamKeyUI();
+        closeSamKeyModal();
+        showToast('SAM.gov API key saved locally in browser storage');
+        switchAppMode('radar');
+        runOpportunityRadar();
+      });
+
+      document.getElementById('clearSamKeyBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.SAM_API_KEY);
+        document.getElementById('samApiKeyInput').value = '';
+        updateSamKeyUI();
+        closeSamKeyModal();
+        showToast('SAM.gov API key removed from browser storage');
+      });
+
+      // Sample Preview Loader
+      document.getElementById('loadSampleRadarBtn').addEventListener('click', () => {
+        state.radarItems = [...SAMPLE_RADAR_ITEMS];
+        renderRadarPipeline();
+        showToast('Loaded sample SAM.gov & Grants.gov preview opportunities');
+      });
+
+      // Radar Form & Stage Controls
+      document.getElementById('radarForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        runOpportunityRadar();
+      });
+
+      document.querySelectorAll('.radar-stage-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.radarStage = btn.getAttribute('data-radar-stage');
+          document.querySelectorAll('.radar-stage-btn').forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? 'radar-stage-btn px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950 shadow-sm transition'
+              : 'radar-stage-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition';
+          });
+          renderRadarPipeline();
+        });
+      });
+
+      document.getElementById('radarQuickFilterInput').addEventListener('input', renderRadarPipeline);
+      document.getElementById('exportRadarCsvBtn').addEventListener('click', exportRadarCsv);
+
+      // Shared Industry Preset buttons (Syncs both USAspending & Radar forms!)
       document.querySelectorAll('.preset-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const key = btn.getAttribute('data-preset');
@@ -1473,7 +2679,7 @@
           document.querySelectorAll('.preset-btn').forEach(b => {
             const isSelected = b === btn;
             b.className = isSelected
-              ? 'preset-btn px-3 py-2 rounded-xl text-xs font-semibold transition border border-sky-500/50 bg-sky-500/15 text-sky-300 shadow-sm'
+              ? 'preset-btn px-3 py-2 rounded-xl text-xs font-semibold transition border border-cyan-500/50 bg-cyan-500/15 text-cyan-300 shadow-sm'
               : 'preset-btn px-3 py-2 rounded-xl text-xs font-semibold transition border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white';
           });
 
@@ -1482,16 +2688,23 @@
             document.getElementById('naicsInput').value = preset.naics;
             document.getElementById('pscInput').value = preset.psc;
             document.getElementById('keywordInput').value = preset.keyword;
+            document.getElementById('radarNaicsInput').value = preset.naics;
+            document.getElementById('radarKeywordInput').value = preset.radarKeyword;
           }
+
           if (key !== 'custom') {
-            runMarketAnalysis();
+            if (state.appMode === 'spending') {
+              runMarketAnalysis();
+            } else {
+              runOpportunityRadar();
+            }
           } else {
-            document.getElementById('naicsInput').focus();
+            document.getElementById(state.appMode === 'spending' ? 'naicsInput' : 'radarNaicsInput').focus();
           }
         });
       });
 
-      // Form Submit
+      // Form Submit (USAspending)
       document.getElementById('queryForm').addEventListener('submit', (e) => {
         e.preventDefault();
         runMarketAnalysis();
