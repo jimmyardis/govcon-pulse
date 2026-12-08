@@ -177,9 +177,9 @@
         <!-- Keyword Input -->
         <div class="lg:col-span-2">
           <label for="keywordInput" class="block text-xs font-medium text-slate-400 mb-1.5">
-            Keywords <span class="text-slate-500">(optional)</span>
+            Keywords <span class="text-slate-500">(comma-separated · works without NAICS)</span>
           </label>
-          <input id="keywordInput" type="text" value="" placeholder="e.g. AI, automation, cloud"
+          <input id="keywordInput" type="text" value="" placeholder="e.g. automation, cloud, zero trust"
             class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500" />
         </div>
 
@@ -250,9 +250,9 @@
           <!-- Keywords for SAM Title + SOW Scan + Grants -->
           <div class="lg:col-span-3">
             <label for="radarKeywordInput" class="block text-xs font-medium text-slate-400 mb-1.5">
-              Keywords <span class="text-slate-500">(scans titles, orgs & SOWs)</span>
+              Keywords <span class="text-slate-500">(comma-separated · clear NAICS to search by keyword only)</span>
             </label>
-            <input id="radarKeywordInput" type="text" value="artificial intelligence automation software" placeholder="e.g. automation, zero trust, GIS"
+            <input id="radarKeywordInput" type="text" value="artificial intelligence, automation, software" placeholder="e.g. automation, zero trust, GIS"
               class="w-full px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500" />
           </div>
 
@@ -829,7 +829,7 @@
         naics: '541511, 541512, 541519, 541611, 541430',
         psc: '',
         keyword: '',
-        radarKeyword: 'artificial intelligence automation software',
+        radarKeyword: 'artificial intelligence, automation, software',
         grantsKeyword: 'artificial intelligence data modernization'
       },
       consulting: {
@@ -837,7 +837,7 @@
         naics: '541611, 541614, 541618, 541990',
         psc: '',
         keyword: '',
-        radarKeyword: 'strategy consulting program management',
+        radarKeyword: 'strategy, consulting, program management',
         grantsKeyword: 'technical assistance capacity building'
       },
       env_planning: {
@@ -845,7 +845,7 @@
         naics: '541620, 541330, 541690',
         psc: '',
         keyword: '',
-        radarKeyword: 'environmental review urban planning',
+        radarKeyword: 'environmental review, urban planning',
         grantsKeyword: 'community development housing environmental'
       },
       custom: {
@@ -1016,6 +1016,20 @@
       updateSavedCountBadges();
     }
 
+    // Split a keyword box into phrases: commas separate terms, spaces stay inside a phrase ("zero trust")
+    function parseKeywordPhrases(raw) {
+      const seen = new Set();
+      return String(raw || '')
+        .split(',')
+        .map(s => s.trim().replace(/\s+/g, ' '))
+        .filter(s => {
+          const k = s.toLowerCase();
+          if (!k || seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
+    }
+
     function getSamApiKey() {
       return (localStorage.getItem(STORAGE_KEYS.SAM_API_KEY) || '').trim();
     }
@@ -1160,8 +1174,13 @@
         filters.psc_codes = { require: pscList };
       }
 
-      if (keywordRaw) {
-        filters.keywords = [keywordRaw];
+      const keywordPhrases = parseKeywordPhrases(keywordRaw);
+      const usableKeywords = keywordPhrases.filter(k => k.length >= 3);
+      if (usableKeywords.length < keywordPhrases.length) {
+        showToast('USAspending ignores keywords shorter than 3 characters');
+      }
+      if (usableKeywords.length > 0) {
+        filters.keywords = usableKeywords;
       }
 
       if (stateCode && stateCode !== 'ALL') {
@@ -2043,16 +2062,17 @@
       return `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 font-mono text-[11px]">${diffDays}d remaining</span>`;
     }
 
-    async function fetchSamOpportunitiesForNaics(apiKey, naicsCode, paramsBase) {
+    async function fetchSamOpportunitiesForNaics(apiKey, naicsCode, paramsBase, titlePhrase) {
       const url = new URL(SAM_OPP_API);
       url.searchParams.set('api_key', apiKey);
       url.searchParams.set('postedFrom', paramsBase.postedFrom);
       url.searchParams.set('postedTo', paramsBase.postedTo);
-      url.searchParams.set('limit', '50');
+      url.searchParams.set('limit', '100');
       url.searchParams.set('offset', '0');
       url.searchParams.set('ptype', 'r,p,o,k,a,u');
 
       if (naicsCode) url.searchParams.set('ncode', naicsCode);
+      if (titlePhrase) url.searchParams.set('title', titlePhrase);
       if (paramsBase.state && paramsBase.state !== 'ALL') url.searchParams.set('state', paramsBase.state);
       if (paramsBase.setAside && paramsBase.setAside !== 'ALL' && paramsBase.setAside !== 'NONE') {
         url.searchParams.set('typeOfSetAside', paramsBase.setAside);
@@ -2113,10 +2133,16 @@
         .filter(Boolean)
         .slice(0, sweepMode === 'fanout' ? 4 : 1);
 
-      const keywords = keywordRaw
-        .split(/[\s,]+/)
-        .map(s => s.trim().toLowerCase())
+      const keywords = parseKeywordPhrases(keywordRaw)
+        .map(s => s.toLowerCase())
         .filter(s => s.length >= 2);
+
+      // Keyword-only mode: no NAICS given, so each phrase becomes a SAM.gov title search (1 call per phrase, max 4)
+      const MAX_TITLE_SEARCHES = 4;
+      const keywordOnly = naicsList.length === 0 && keywords.length > 0;
+      const samQueries = keywordOnly
+        ? keywords.slice(0, MAX_TITLE_SEARCHES).map(kw => ({ code: '', title: kw }))
+        : (naicsList.length > 0 ? naicsList : ['']).map(code => ({ code, title: '' }));
 
       const cacheKey = JSON.stringify({ naicsList, keywordRaw, setAside, stateCode, lookbackDays, sweepMode, includeGrants, hasKey: !!apiKey });
       if (!forceRefresh && state.sessionCache[cacheKey]) {
@@ -2150,10 +2176,12 @@
 
       // 1. Query SAM.gov if API key is present
       if (apiKey) {
-        const codesToQuery = naicsList.length > 0 ? naicsList : [''];
-        for (const code of codesToQuery) {
+        if (keywordOnly && keywords.length > MAX_TITLE_SEARCHES) {
+          errors.push(`SAM.gov: only the first ${MAX_TITLE_SEARCHES} keywords were searched (quota guard)`);
+        }
+        for (const { code, title: titlePhrase } of samQueries) {
           try {
-            const opps = await fetchSamOpportunitiesForNaics(apiKey, code, paramsBase);
+            const opps = await fetchSamOpportunitiesForNaics(apiKey, code, paramsBase, titlePhrase);
             opps.forEach(opp => {
               const nid = opp.noticeId || opp.solicitationNumber || Math.random().toString(36).slice(2);
               const uid = `sam-${nid}`;
@@ -2170,17 +2198,28 @@
 
               const haystack = `${title} ${orgPath} ${descSnippet} ${opp.solicitationNumber || ''}`.toLowerCase();
               const matchedKws = keywords.filter(kw => haystack.includes(kw));
+              // SAM.gov matched this notice on the searched phrase even if its wording differs slightly
+              if (titlePhrase && !matchedKws.includes(titlePhrase)) matchedKws.unshift(titlePhrase);
 
               const reasons = [];
               if (code) reasons.push(`NAICS ${code}`);
+              if (titlePhrase) reasons.push(`Title search: "${titlePhrase}"`);
               if (opp.typeOfSetAsideDescription) reasons.push(opp.typeOfSetAsideDescription);
-              matchedKws.slice(0, 2).forEach(k => reasons.push(`Match: "${k}"`));
+              matchedKws.filter(k => k !== titlePhrase).slice(0, 2).forEach(k => reasons.push(`Match: "${k}"`));
 
               const primaryPoc = Array.isArray(opp.pointOfContact) && opp.pointOfContact.length > 0
                 ? opp.pointOfContact[0]
                 : {};
 
-              if (!mergedMap.has(uid)) {
+              if (mergedMap.has(uid)) {
+                // Same notice returned by another query: keep one card, add the extra match
+                const existing = mergedMap.get(uid);
+                existing.keywordHits = Math.max(existing.keywordHits || 0, matchedKws.length);
+                if (titlePhrase && !existing.matchReasons.includes(`Title search: "${titlePhrase}"`)) {
+                  existing.matchReasons.push(`Title search: "${titlePhrase}"`);
+                  existing.keywordHits += 1;
+                }
+              } else {
                 mergedMap.set(uid, {
                   uid,
                   source: 'sam',
@@ -2212,7 +2251,7 @@
               }
             });
           } catch (err) {
-            errors.push(`SAM.gov (${code || 'All'}): ${err.message}`);
+            errors.push(`SAM.gov (${code || titlePhrase || 'All'}): ${err.message}`);
           }
         }
       }
@@ -2220,7 +2259,11 @@
       // 2. Query Grants.gov (Keyless) if toggled on
       if (includeGrants) {
         try {
-          const hits = await fetchGrantsOpportunities(keywordRaw);
+          const grantTerms = keywords.length > 0 ? keywords.slice(0, MAX_TITLE_SEARCHES) : [''];
+          const hits = [];
+          for (const term of grantTerms) {
+            (await fetchGrantsOpportunities(term)).forEach(h => hits.push(h));
+          }
           hits.forEach(hit => {
             const gid = String(hit.id || hit.number || Math.random().toString(36).slice(2));
             const uid = `grants-${gid}`;
@@ -2277,7 +2320,7 @@
       const container = document.getElementById('radarCardsContainer');
       const quickFilter = document.getElementById('radarQuickFilterInput').value.trim().toLowerCase();
       const keywordRaw = document.getElementById('radarKeywordInput').value.trim();
-      const keywords = keywordRaw.split(/[\s,]+/).map(s => s.trim()).filter(s => s.length >= 2);
+      const keywords = parseKeywordPhrases(keywordRaw).filter(s => s.length >= 2);
 
       // Partition items accounting for hidden & saved
       const activeItems = state.radarItems.filter(item => !state.hiddenOpps[item.uid]);
@@ -2501,9 +2544,7 @@
         } catch (_) {}
       }
 
-      const keywords = document.getElementById('radarKeywordInput').value
-        .split(/[\s,]+/)
-        .map(s => s.trim())
+      const keywords = parseKeywordPhrases(document.getElementById('radarKeywordInput').value)
         .filter(s => s.length >= 2);
 
       content.innerHTML = `
